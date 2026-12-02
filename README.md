@@ -56,11 +56,13 @@ Handles fixed-interval recurring payments (e.g., weekly payroll, monthly subscri
 - `get_payments_made(schedule_id)` / `get_total_payments(schedule_id)`
 
 ### `VeloxRegistry`
-A lightweight on-chain registry that indexes all active streams and schedules for discoverability.
+A lightweight on-chain registry that indexes all streams and schedules for discoverability.
 
-- `register_stream(entry)` — factory only
-- `register_schedule(entry)` — factory only
-- `get_all_active()`
+- `register_stream(entry)` / `register_schedule(entry)` — factory only
+- `get_stream(stream_id)` / `get_schedule(schedule_id)`
+- `get_all_streams()` / `get_all_schedules()`
+- `list_streams_by_sender(sender)` / `list_streams_by_recipient(recipient)`
+- `list_schedules_by_sender(sender)` / `list_schedules_by_recipient(recipient)`
 
 ---
 
