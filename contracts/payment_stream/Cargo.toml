@@ -7,8 +7,8 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-soroban-sdk = { version = "26.1.1", features = ["alloc"] }
+soroban-sdk = { version = "30.0.0", features = ["alloc"] }
 
 [dev-dependencies]
 proptest = { version = "1.12.0", default-features = false, features = ["std"] }
-soroban-sdk = { version = "26.1.1", features = ["testutils"] }
+soroban-sdk = { version = "30.0.0", features = ["testutils"] }
