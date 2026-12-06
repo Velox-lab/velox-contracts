@@ -590,3 +590,6 @@ impl PaymentStream {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod proptests;

@@ -293,7 +293,9 @@ All contracts follow strict Test-Driven Development:
 1. **Unit tests** — each function tested in isolation with mocked dependencies
 2. **Integration tests** — full flow tests (create → withdraw → cancel) on a local Soroban environment
 3. **Edge case tests** — zero amounts, expired streams, double-withdraw attempts, unauthorized callers
-4. **Fuzz tests** — randomized inputs to surface arithmetic edge cases
+4. **Property-based tests** — randomized inputs checking balance-accounting
+   invariants hold regardless of the specific numbers (see
+   `payment_stream/src/proptests.rs`)
 
 Test files live alongside source files in `src/tests.rs` for each contract.
 

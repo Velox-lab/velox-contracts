@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc e4a69ecca8f3f13ce3d173e23825007dc33c23fcbcee92d87e91ccea7ef3adc4 # shrinks to params = StreamParams { rate_per_second: 56, duration: 991106, total_funded: 1 }, withdraw_fraction = 1.1907125546651254, cancel_fraction = 0.0

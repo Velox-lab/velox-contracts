@@ -10,4 +10,5 @@ crate-type = ["cdylib"]
 soroban-sdk = { version = "26.1.1", features = ["alloc"] }
 
 [dev-dependencies]
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
 soroban-sdk = { version = "26.1.1", features = ["testutils"] }
