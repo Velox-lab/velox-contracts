@@ -107,8 +107,10 @@ Key invariants:
 - Only the sender can call `cancel()`, `top_up()`, `pause_stream()` or `resume_stream()`
 - While `Paused`, `elapsed_seconds` is frozen at the moment `pause_stream()` was
   called, so `claimable_balance` does not grow
-- `withdraw()`, `cancel()` and `top_up()` all require `Active`; a paused stream
-  must be resumed before any of them can be called
+- `withdraw()` and `top_up()` require `Active`; a paused stream must be
+  resumed before either can be called. `cancel()` works from `Active` or
+  `Paused`, since pausing is reversible and a sender shouldn't have to
+  resume a stream just to reclaim its unstreamed funds
 
 ---
 

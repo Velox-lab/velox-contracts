@@ -231,11 +231,13 @@ impl PaymentStream {
 
     /// Sender cancels the stream and reclaims all unstreamed tokens.
     /// Pays out any earned balance to the recipient first, then returns the rest to sender.
+    /// Works from Paused as well as Active, since pausing is reversible via resume_stream
+    /// and a sender should not have to resume a stream just to cancel it.
     pub fn cancel(env: Env) -> Result<(), Error> {
         let sender: Address = env.storage().persistent().get(&StreamKey::Sender).unwrap();
         sender.require_auth();
 
-        Self::assert_stream_is_active(&env)?;
+        Self::assert_stream_is_cancellable(&env)?;
         Self::pay_out_earned_balance(&env)?;
         Self::return_remaining_to_sender(&env)?;
 
@@ -542,6 +544,18 @@ impl PaymentStream {
     fn assert_stream_is_active(env: &Env) -> Result<(), Error> {
         let status: StreamStatus = env.storage().persistent().get(&StreamKey::Status).unwrap();
         if status != StreamStatus::Active {
+            return Err(Error::StreamNotActive);
+        }
+        Ok(())
+    }
+
+    /// Return an error unless the stream is in Active or Paused status.
+    /// Cancellation is allowed from either, since a paused stream still has
+    /// unstreamed tokens sitting in the contract that the sender should be
+    /// able to reclaim without resuming first.
+    fn assert_stream_is_cancellable(env: &Env) -> Result<(), Error> {
+        let status: StreamStatus = env.storage().persistent().get(&StreamKey::Status).unwrap();
+        if status != StreamStatus::Active && status != StreamStatus::Paused {
             return Err(Error::StreamNotActive);
         }
         Ok(())

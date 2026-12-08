@@ -392,6 +392,46 @@ fn cancel_panics_on_already_cancelled_stream() {
     client.cancel(); // second cancel should panic
 }
 
+#[test]
+fn cancel_while_paused_sets_status_to_cancelled() {
+    let env = create_env();
+    let contract_id = register_contract(&env);
+    let client = PaymentStreamClient::new(&env, &contract_id);
+
+    setup_stream(&env, &client);
+
+    env.mock_all_auths();
+    env.ledger().with_mut(|li| li.timestamp = 1050);
+    client.pause_stream();
+    client.cancel();
+
+    assert_eq!(client.get_stream_status(), StreamStatus::Cancelled);
+}
+
+#[test]
+fn cancel_while_paused_refunds_sender_the_unstreamed_balance() {
+    let env = create_env();
+    let contract_id = register_contract(&env);
+    let client = PaymentStreamClient::new(&env, &contract_id);
+
+    let (sender, _recipient, token) = setup_stream(&env, &client);
+    let token_client = soroban_sdk::token::Client::new(&env, &token);
+    let sender_balance_before = token_client.balance(&sender);
+
+    env.mock_all_auths();
+    // Pause halfway through (500 of 1000 earned); the other 500 was never
+    // streamed and should come back to the sender on cancel.
+    env.ledger().with_mut(|li| li.timestamp = 1050);
+    client.pause_stream();
+    client.cancel();
+
+    assert_eq!(
+        token_client.balance(&sender),
+        sender_balance_before + 500_i128
+    );
+    assert_eq!(token_client.balance(&contract_id), 0_i128);
+}
+
 // ── get_stream_info ───────────────────────────────────────────────────────
 
 #[test]
