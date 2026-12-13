@@ -207,6 +207,36 @@ fn execute_payment_advances_next_payment_time() {
 }
 
 #[test]
+fn execute_payment_called_late_advances_by_one_interval_not_to_now() {
+    let env = create_env();
+    let contract_id = register_contract(&env);
+    let client = RecurringPaymentClient::new(&env, &contract_id);
+
+    setup_schedule(&env, &client);
+
+    // Call 3 intervals late instead of right on time.
+    env.ledger()
+        .with_mut(|li| li.timestamp = 1_604_800 + 3 * 604_800);
+    env.mock_all_auths();
+    client.execute_payment();
+
+    // next_payment_time advances by exactly one interval from its old value,
+    // not resynced to `now` — so it lands in the past and the schedule is
+    // immediately due again rather than skipping the missed intervals.
+    assert_eq!(client.get_next_payment_time(), 1_604_800_u64 + 604_800_u64);
+
+    let now = env.ledger().timestamp();
+    assert!(client.get_next_payment_time() <= now);
+
+    // Confirms it: the very next call succeeds without advancing the clock further.
+    client.execute_payment();
+    assert_eq!(
+        client.get_next_payment_time(),
+        1_604_800_u64 + 2 * 604_800_u64
+    );
+}
+
+#[test]
 #[should_panic(expected = "Error(Contract, #1)")]
 fn initialize_panics_when_called_twice() {
     let env = create_env();
